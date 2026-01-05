@@ -43,7 +43,7 @@ web_scrap/
 ### 1️⃣ Clone the Repository
 
 ```bash
-git clone https://github.com/ad-harshsharma-1804/web_scrap.git
+git clone https://github.com/ad-harshsharma-1804/medica_scrap.git
 cd web_scrap
 ```
 ### 2️⃣ Create & Activate Virtual Environment
