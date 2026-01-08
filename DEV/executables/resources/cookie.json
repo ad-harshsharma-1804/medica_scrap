@@ -1,7 +1,7 @@
 [
     {
-        "name": "cf_clearance",
-        "value": "f.mN2w5ujn4YvbzX.wjq95EowibeFyiXt2GpzKvZifA-1767185024-1.2.1.1-0rV2h9IZmmqt9EPGVMOfu2E9y074hYABVs8ozoTZ5U3VEII.Yyc8dzsHmt92g79G.fPCgb6PnQ2Bq51_L5Rt8iWVK_2FKARVtwkWFd75U26AVTAMycZBy1bhrl1Xmh5KJOMVwouPM1giekUIcQpBIGYwxqsdZnT.bX6KFfMmBclvy6VBLetWA3BkoOmm56B_NtnOf7h2UPwVtwd28TyU81RmZzs00hqKKeeWjAo6MuQ",
+        "name": "__cf_bm",
+        "value": "MC.fzWrhqWlOBlZrwnwWgnPAE_vRcnlQWxRRWyjWDsY-1767799849-1.0.1.1-XUfH2pjxIkis.b4uy0J_r9DRkFdgZKmqbSg8ihHaLFbFvRZnN8kIiJSXUdc.ZbNERVn7sHIG1Vxr8d6VGwvs6SDXypSRzObQZCA513SIhWo",
         "domain": ".medica.com",
         "path": "/",
         "httpOnly": true,
@@ -10,11 +10,22 @@
     },
     {
         "name": "__cf_bm",
-        "value": "TrTCsnxlIJcvVVA7L8crw9OZ4DrG5kIpZafG6DxWIMo-1767192495-1.0.1.1-4EzNgJikwZVlsCN7b.o5EAH4kKD_7HPy79lUojBrMZXkMJsW2WGtv5ao2ZV443NC_a.GWgBFnItzQEj06GYX7t8chACePmwlZp2VN4iAlxA",
-        "domain": ".medica.com",
+        "value": "MC.fzWrhqWlOBlZrwnwWgnPAE_vRcnlQWxRRWyjWDsY-1767799849-1.0.1.1-XUfH2pjxIkis.b4uy0J_r9DRkFdgZKmqbSg8ihHaLFbFvRZnN8kIiJSXUdc.ZbNERVn7sHIG1Vxr8d6VGwvs6SDXypSRzObQZCA513SIhWo",
+        "domain": ".medicafoundation.org",
         "path": "/",
         "httpOnly": true,
         "secure": true,
         "sameSite": "None"
+    },
+    {
+        "name": "cf_clearance",
+        "value": "oBlUpMZePzhVqwPImjmYa__ELRlOecJy_vcJ1qA3u64-1767799916-1.2.1.1-rrQyAyzOswSv067_dY093vLeskf_mHWx9fUy8K70vmjQ46R._XoWXjYrffB_tTvjJQM.pKs43gAHBQfmRDefQ__RTkpTxuafGPxKbOsajCCyZ4vv1hQg11usOcpFJfV_7mF78xBozF0ArIdWFxZipzGScKU5qq4kBVFmDOcpW1yrTL5yV05bMx_JeBXiWWV_yABfwdtLvqbi1T6.Wdn0nHl4XZEwLG8bblGu1HMui6M",
+        "domain": ".medica.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "None",
+        "partitionKey": "https://medicafoundation.org",
+        "_crHasCrossSiteAncestor": false
     }
 ]

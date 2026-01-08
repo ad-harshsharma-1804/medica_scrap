@@ -11,9 +11,19 @@ sys.path.insert(0, str(ROOT_DIR))
 from config import HTML_DIR, BASE_SITE, CSV_PATH
 
 # === VIDEO EXTENSIONS ===
-VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov"}
+VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov", ".m3u8"}
 
-# === MAIN ===
+# === LINK REL MAPPING ===
+REL_TYPE_MAP = {
+    "stylesheet": "css",
+    "icon": "icon",
+    "shortcut icon": "icon",
+    "apple-touch-icon": "icon",
+    "apple-touch-icon-precomposed": "icon",
+    "preload": "link-preload",
+    "prefetch": "link-prefetch",
+    "dns-prefetch": "link-dns-prefetch",
+}
 
 def extract_assets():
     seen = set()
@@ -37,6 +47,8 @@ def extract_assets():
                 )
 
                 def add(raw_url: str, asset_type: str):
+                    if not raw_url:
+                        return
                     full_url = urljoin(BASE_SITE, raw_url.strip())
                     key = (full_url, asset_type)
                     if key not in seen:
@@ -45,36 +57,45 @@ def extract_assets():
 
                 # 🖼 Images
                 for img in soup.select("img[src]"):
-                    add(img["src"], "image")
+                    add(img.get("src"), "image")
 
-                # 🎨 CSS
-                for css in soup.select("link[rel='stylesheet'][href]"):
-                    add(css["href"], "css")
-
-                # 📜 JS
+                # 📜 JavaScript
                 for js in soup.select("script[src]"):
-                    add(js["src"], "js")
+                    add(js.get("src"), "js")
 
                 # 📄 PDFs
                 for a in soup.select("a[href]"):
                     href = a.get("href", "").strip()
-                    if not href:
-                        continue
-                    if urlparse(href).path.lower().endswith(".pdf"):
+                    if href and urlparse(href).path.lower().endswith(".pdf"):
                         add(href, "pdf")
 
-                # 🎥 VIDEOS (NEW)
-                # <video src="">
+                # 🎥 Videos
                 for video in soup.select("video[src]"):
-                    add(video["src"], "video")
+                    add(video.get("src"), "video")
 
-                # <video><source src=""></video>
                 for source in soup.select("video source[src], source[src]"):
                     src = source.get("src", "").strip()
-                    if not src:
-                        continue
-                    if urlparse(src).path.lower().endswith(tuple(VIDEO_EXTENSIONS)):
+                    if src and urlparse(src).path.lower().endswith(tuple(VIDEO_EXTENSIONS)):
                         add(src, "video")
+
+                # 🔗 LINK TAGS (NEW & FIXED)
+                for link in soup.select("link[href]"):
+                    href = link.get("href", "").strip()
+                    rel_list = link.get("rel", [])
+
+                    if not href or not rel_list:
+                        continue
+
+                    # rel can be a list → normalize
+                    rel_value = " ".join(rel_list).lower()
+
+                    asset_type = REL_TYPE_MAP.get(rel_value)
+
+                    if not asset_type:
+                        # fallback for unknown rels
+                        asset_type = f"link:{rel_value}"
+
+                    add(href, asset_type)
 
     print(f"✅ Asset CSV created: {CSV_PATH}")
 

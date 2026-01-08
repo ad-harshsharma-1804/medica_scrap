@@ -1,45 +1,62 @@
 import csv
 import sys
-import hashlib
-from urllib.parse import urlparse
+from urllib.parse import urlparse, unquote
 from pathlib import Path
-import requests
+from playwright.sync_api import sync_playwright
+
+from store_assets_scripts.failure_logger import log_failed_asset
+
+# ================= PATH SETUP =================
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 
-from config import CSV_PATH, VIDEO_DIR
+from config import CSV_PATH, VIDEO_DIR, STORAGE_FILE, FAILED_ASSETS_CSV, BASE_SITE
 
-TIMEOUT = 120
+# ================= CONFIG =================
 
+TIMEOUT = 300_000
+ASSET_TYPE = "video"
+SCRIPT_NAME = "store_videos"
 
-def safe_video_name(url: str):
+# ================= HELPERS =================
+
+def video_filename_from_url(url: str) -> str:
     parsed = urlparse(url)
-    filename = Path(parsed.path).name or "video"
+    return Path(unquote(parsed.path)).name or "video.mp4"
 
-    if parsed.query:
-        qhash = hashlib.md5(parsed.query.encode()).hexdigest()[:8]
-        stem = Path(filename).stem
-        suffix = Path(filename).suffix or ".mp4"
-        filename = f"{stem}__{qhash}{suffix}"
-
-    return filename
-
+# ================= MAIN =================
 
 def save_videos():
     with open(CSV_PATH, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
+        urls = [
+            row["Asset URL"]
+            for row in reader
+            if row.get("Asset Type") == ASSET_TYPE
+        ]
 
-        for row in reader:
-            if row["Asset Type"] != "video":
-                continue
+    if not urls:
+        print("ℹ️ No video assets found")
+        return
 
-            url = row["Asset URL"]
+    VIDEO_DIR.mkdir(parents=True, exist_ok=True)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome", headless=False)
+        context = browser.new_context(
+            storage_state=STORAGE_FILE,
+            extra_http_headers={
+                "Referer": BASE_SITE,
+                "Accept": "*/*"
+            }
+        )
+
+        for url in urls:
             parsed = urlparse(url)
-
             folder = Path(parsed.path.lstrip("/")).parent
-            filename = safe_video_name(url)
-            save_path = Path(VIDEO_DIR) / folder / filename
+            filename = video_filename_from_url(url)
+            save_path = VIDEO_DIR / folder / filename
 
             if save_path.exists():
                 continue
@@ -49,15 +66,38 @@ def save_videos():
             print(f"\n🎬 Downloading video:\n{url}")
 
             try:
-                r = requests.get(url, stream=True, timeout=TIMEOUT)
-                r.raise_for_status()
+                response = context.request.get(
+                    url,
+                    timeout=TIMEOUT
+                )
 
-                with open(save_path, "wb") as f:
-                    for chunk in r.iter_content(chunk_size=8192):
-                        if chunk:
-                            f.write(chunk)
+                if not response:
+                    raise RuntimeError("no response")
+
+                if response.status not in (200, 206):
+                    raise RuntimeError(f"http_{response.status}")
+
+                # 🔑 THIS IS THE FIX
+                response.save_as(save_path)
+
+                if not save_path.exists() or save_path.stat().st_size == 0:
+                    raise RuntimeError("video saved but file is empty")
 
                 print(f"✅ Video saved: {save_path}")
 
             except Exception as e:
                 print(f"❌ Video failed: {url} → {e}")
+                log_failed_asset(
+                    csv_path=FAILED_ASSETS_CSV,
+                    asset_url=url,
+                    asset_type=ASSET_TYPE,
+                    reason=str(e),
+                    script_name=SCRIPT_NAME
+                )
+
+        browser.close()
+
+# ================= ENTRY =================
+
+if __name__ == "__main__":
+    save_videos()
